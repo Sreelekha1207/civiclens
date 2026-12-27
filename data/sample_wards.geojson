@@ -1,0 +1,107 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Salt Lake",
+    "note": "SAMPLE square, not a real boundary"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       88.39500000000001,
+       22.56
+      ],
+      [
+       88.435,
+       22.56
+      ],
+      [
+       88.435,
+       22.599999999999998
+      ],
+      [
+       88.39500000000001,
+       22.599999999999998
+      ],
+      [
+       88.39500000000001,
+       22.56
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Park Street",
+    "note": "SAMPLE square, not a real boundary"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       88.33200000000001,
+       22.533
+      ],
+      [
+       88.372,
+       22.533
+      ],
+      [
+       88.372,
+       22.573
+      ],
+      [
+       88.33200000000001,
+       22.573
+      ],
+      [
+       88.33200000000001,
+       22.533
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Jadavpur",
+    "note": "SAMPLE square, not a real boundary"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       88.351,
+       22.479
+      ],
+      [
+       88.39099999999999,
+       22.479
+      ],
+      [
+       88.39099999999999,
+       22.519
+      ],
+      [
+       88.351,
+       22.519
+      ],
+      [
+       88.351,
+       22.479
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

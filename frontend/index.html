@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CivicLens - report it, track it, fix it</title>
+  <meta name="theme-color" content="#0f766e">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="logo">&#9678;</span> CivicLens</div>
+    <select id="lang" class="langsel" aria-label="Language"></select>
+    <button id="bell" class="iconbtn hidden" aria-label="Notifications">&#128276;<span id="bellCount" class="badgecount hidden">0</span></button>
+    <button id="installBtn" class="btn small hidden" data-i18n="pwa.install">Install app</button>
+    <button id="authBtn" class="btn small" data-i18n="auth.login">Log in</button>
+    <nav id="tabs" aria-label="Sections">
+      <button class="tab active" data-view="report" data-i18n="tab.report">Report &amp; map</button>
+      <button class="tab hidden" data-view="officer" id="officerTab" data-i18n="tab.officer">Officer</button>
+      <button class="tab" data-view="dash" data-i18n="tab.dash">Dashboard</button>
+    </nav>
+  </header>
+
+  <section id="notifPanel" class="notifpanel hidden" aria-label="Notifications">
+    <div class="row between">
+      <b data-i18n="notif.title">Notifications</b>
+      <button id="markRead" class="btn small ghost" data-i18n="notif.markRead">Mark all read</button>
+    </div>
+    <div id="notifList"></div>
+  </section>
+
+  <main>
+    <!-- ============ CITIZEN ============ -->
+    <section id="view-report" class="view">
+      <div id="map" class="map" aria-label="Map of reported issues"></div>
+      <p class="hint" data-i18n="map.hint">Tap the map to set the problem's location, then fill in the form below.</p>
+
+      <form id="reportForm" class="card form" autocomplete="off">
+        <h2 data-i18n="form.title">Report a problem</h2>
+        <label><span data-i18n="form.photo">Photo</span>
+          <input type="file" id="photo" accept="image/*" required>
+        </label>
+        <img id="preview" class="preview hidden" alt="">
+
+        <label><span data-i18n="form.what">What is it?</span>
+          <select id="category"></select>
+        </label>
+        <label id="severityWrap"><span data-i18n="form.severity">How bad is it?</span>
+          <select id="severity">
+            <option value="1" data-i18n="form.sev1">1 - Minor</option>
+            <option value="2" data-i18n="form.sev2">2 - Small</option>
+            <option value="3" data-i18n="form.sev3" selected>3 - Moderate</option>
+            <option value="4" data-i18n="form.sev4">4 - Serious</option>
+            <option value="5" data-i18n="form.sev5">5 - Dangerous</option>
+          </select>
+        </label>
+        <p id="aiNote" class="muted small hidden"></p>
+        <label><span data-i18n="form.details">Details (optional)</span>
+          <textarea id="description" rows="2" maxlength="500" data-i18n-ph="form.detailsPh" placeholder="e.g. Deep pothole near the bus stop"></textarea>
+        </label>
+
+        <div class="row">
+          <button type="button" id="locBtn" class="btn ghost" data-i18n="form.useLoc">Use my location</button>
+          <span id="locInfo" class="muted" data-i18n="form.noLoc">No location yet</span>
+        </div>
+        <button type="submit" class="btn primary" id="submitBtn" data-i18n="form.submit">Submit report</button>
+        <div id="reportResult" class="result hidden" role="status"></div>
+      </form>
+
+      <div class="listhead">
+        <h2 data-i18n="list.title">Reported issues</h2>
+        <div class="filters">
+          <select id="fCategory" aria-label="Type"></select>
+          <select id="fStatus" aria-label="Status"></select>
+          <label class="chk hidden" id="mineWrap"><input type="checkbox" id="fMine"> <span data-i18n="list.mine">Mine</span></label>
+        </div>
+      </div>
+      <p class="muted small" data-i18n="list.sorted">Sorted by priority score - the most urgent issues come first.</p>
+      <div id="reportList" class="list"></div>
+    </section>
+
+    <!-- ============ OFFICER ============ -->
+    <section id="view-officer" class="view hidden">
+      <div class="card">
+        <h2 id="officerTitle">Work queue</h2>
+        <p class="muted" id="officerSub" data-i18n="officer.sub"></p>
+        <div class="row wrap" id="adminTools"></div>
+      </div>
+      <div id="officerList" class="list"></div>
+    </section>
+
+    <!-- ============ DASHBOARD ============ -->
+    <section id="view-dash" class="view hidden">
+      <div id="statCards" class="stats"></div>
+      <div class="card"><h2 data-i18n="dash.hotspots">Hotspots</h2><div id="heatmap" class="map short"></div></div>
+      <div class="card">
+        <h2 data-i18n="dash.trend">Last 14 days</h2>
+        <div id="trend" class="trend" role="img"></div>
+        <div class="legend"><span><i class="dot rep"></i><b data-i18n="legend.reported">Reported</b></span>
+          <span><i class="dot res"></i><b data-i18n="legend.resolved">Resolved</b></span></div>
+      </div>
+      <div class="two">
+        <div class="card"><h2 data-i18n="dash.bytype">By type</h2><div id="catBars"></div></div>
+        <div class="card"><h2 data-i18n="dash.wards">Ward leaderboard</h2><div id="wardTable"></div></div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="authDialog">
+    <form id="authForm" method="dialog" class="form">
+      <h2 id="authTitle">Log in</h2>
+      <label><span data-i18n="auth.username">Username</span> <input id="authUser" required minlength="3" maxlength="30" autocomplete="username"></label>
+      <label><span data-i18n="auth.password">Password</span> <input id="authPass" type="password" required minlength="6" autocomplete="current-password"></label>
+      <label id="emailWrap" class="hidden"><span data-i18n="auth.email">Email (optional, for updates)</span> <input id="authEmail" type="email" maxlength="120" autocomplete="email"></label>
+      <p id="authError" class="error hidden"></p>
+      <div class="row">
+        <button class="btn primary" id="authSubmit" type="submit">Log in</button>
+        <button class="btn ghost" id="authCancel" type="button" data-i18n="auth.cancel">Cancel</button>
+      </div>
+      <p class="muted small"><a href="#" id="authSwitch"></a></p>
+      <p class="muted small demo"><span data-i18n="auth.demo">Demo accounts:</span> <b>citizen</b>/citizen123 &middot; <b>officer_saltlake</b>/officer123 &middot; <b>admin</b>/admin123</p>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.heat/0.2.0/leaflet-heat.js"></script>
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

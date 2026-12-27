@@ -1,0 +1,17 @@
+fastapi>=0.110
+uvicorn>=0.29
+python-multipart>=0.0.9
+pillow>=10.0
+numpy>=1.26
+# Face blurring. Must be below 5: OpenCV 5 no longer ships the face-detector files.
+opencv-python-headless>=4.8,<5
+
+# For the tests
+pytest>=8.0
+httpx>=0.27
+# scikit-image          # only for the face-blur test (provides a sample photo of a face)
+
+# AI (optional - the app works without it, the citizen just picks the category).
+# Zero-shot CLIP needs no dataset; the first start downloads about 600 MB. Install with:
+#   pip install torch open_clip_torch
+# Training your own model (ml/) additionally needs:  pip install torchvision

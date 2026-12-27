@@ -1,0 +1,9 @@
+venv/
+__pycache__/
+.pytest_cache/
+*.db
+uploads/*
+!uploads/.gitkeep
+ml/data/
+ml/model.pt
+ml/labels.json
