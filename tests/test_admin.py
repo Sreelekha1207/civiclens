@@ -125,3 +125,16 @@ def test_manage_command_line(tmp_path):
     assert run("wipe-demo").returncode == 1                       # needs --yes
     assert run("import-places", str(PLACES)).stdout.strip() == "Imported 2 place(s)."
     assert run("import-wards", "missing.geojson").returncode == 1
+
+
+def test_staff_password_env_overrides_demo_passwords(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "DB_PATH", str(tmp_path / "s.db"))
+    monkeypatch.setattr(config, "UPLOAD_DIR", tmp_path / "up")
+    monkeypatch.setattr(config, "DEMO_DATA", True)
+    monkeypatch.setattr(config, "STAFF_PASSWORD", "MyOwn#Pass9")
+    db.init_db()
+    with db.session() as conn:
+        for username in ("admin", db.DEMO_WARDS and "officer_" + admin_tools.slug(db.DEMO_WARDS[0][0])):
+            row = conn.execute("SELECT salt, password_hash FROM users WHERE username=?", (username,)).fetchone()
+            assert security.verify_password("MyOwn#Pass9", row["salt"], row["password_hash"])
+            assert not security.verify_password("admin123", row["salt"], row["password_hash"])

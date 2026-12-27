@@ -39,8 +39,12 @@ if __name__ == "__main__":
                 print("Loaded 40 demo reports.")
             first = conn.execute("SELECT name FROM wards ORDER BY id LIMIT 1").fetchone()
         if first:
-            print("Demo logins:  citizen / citizen123   |   officer_%s / officer123   |   admin / admin123"
-                  % admin_tools.slug(first["name"]))
+            if config.STAFF_PASSWORD:
+                print("Demo logins:  citizen / citizen123   |   officer_%s and admin use YOUR staff password"
+                      % admin_tools.slug(first["name"]))
+            else:
+                print("Demo logins:  citizen / citizen123   |   officer_%s / officer123   |   admin / admin123"
+                      % admin_tools.slug(first["name"]))
     # host 0.0.0.0 lets phones on the same Wi-Fi open http://<your-pc-ip>:8000
-    uvicorn.run("backend.main:app", host="0.0.0.0", port=int(os.environ.get("PORT","8000")))
-    
+    # Hosting services (Render, Railway...) tell us which port to use through the PORT variable.
+    uvicorn.run("backend.main:app", host="0.0.0.0", port=int(os.environ.get("PORT", "8000")))

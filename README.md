@@ -31,6 +31,23 @@ demo logins when it starts. Tests: `python -m pytest -q tests` (48 tests).
 (or localhost), so for a real deployment put the app behind HTTPS (e.g. a reverse proxy or a hosting platform that
 provides it). Over plain http you can still tap the map to set a location.
 
+## Sharing it
+
+**Same Wi-Fi (quickest):** run the app, find your PC's address with `ipconfig` (the "IPv4 Address"), and friends open
+`http://<that address>:8000`. Allow Python through Windows Firewall (private networks) when asked.
+
+**Public link from your laptop (temporary):** install Cloudflare's tunnel once (`winget install Cloudflare.cloudflared`),
+then in a second terminal run `cloudflared tunnel --url http://localhost:8000`. It prints an `https://....trycloudflare.com`
+link that works from anywhere while your laptop and the app are running.
+
+**Before you share any link,** give the admin and officer accounts your own password, because the demo ones are public:
+
+    $env:CIVICLENS_STAFF_PASSWORD = "choose-something-long"
+    python run.py --demo --reset
+
+Friends should register their own citizen accounts. Free hosts (Render, Railway) lose the SQLite file and uploaded photos
+on restart unless you attach a disk, so use them for demos only.
+
 ## What it does
 
 | | |

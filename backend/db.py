@@ -148,9 +148,10 @@ def seed_base(conn):
         return
     conn.executemany("INSERT INTO wards (name, lat, lng) VALUES (?,?,?)", DEMO_WARDS)
     conn.executemany("INSERT INTO critical_places (name, kind, lat, lng) VALUES (?,?,?,?)", DEMO_CRITICAL)
-    create_user(conn, "admin", "admin123", "admin")
+    create_user(conn, "admin", config.STAFF_PASSWORD or "admin123", "admin")
     for ward_id, (name, _, _) in enumerate(DEMO_WARDS, start=1):
-        create_user(conn, "officer_" + name.lower().replace(" ", ""), "officer123", "officer", ward_id)
+        create_user(conn, "officer_" + name.lower().replace(" ", ""), config.STAFF_PASSWORD or "officer123",
+                    "officer", ward_id)
     create_user(conn, "citizen", "citizen123", "citizen")
 
 

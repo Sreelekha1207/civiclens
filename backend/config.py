@@ -19,6 +19,10 @@ LABELS_PATH = Path(os.environ.get("CIVICLENS_LABELS", str(BASE_DIR / "ml" / "lab
 # (then create your admin with:  python manage.py create-user admin --role admin).
 DEMO_DATA = _flag("CIVICLENS_DEMO", True)
 
+# Set CIVICLENS_STAFF_PASSWORD to give the demo admin and officer accounts your own password instead of the
+# well-known demo ones. Do this before sharing the app with anyone (see README "Sharing it").
+STAFF_PASSWORD = os.environ.get("CIVICLENS_STAFF_PASSWORD") or None
+
 # Which city the demo wards / map start in (see backend/cities.py). Used only for demo data and the map's
 # starting view; real deployments import their own wards.
 from . import cities as _cities  # noqa: E402
